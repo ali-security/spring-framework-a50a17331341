@@ -406,6 +406,18 @@ public class ResourceHttpRequestHandlerTests {
 		testInvalidPath("%6Deta-inf/MANIFEST.MF", handler);
 	}
 
+	@Test  // CVE-2026-47884
+	public void testInvalidPathWithUrlPrefixWithoutSlash() {
+		ResourceHttpRequestHandler handler = new ResourceHttpRequestHandler();
+		assertThat(handler.isInvalidPath("file:testsecret/secret.txt")).isTrue();
+		assertThat(handler.isInvalidPath("/file:testsecret/secret.txt")).isTrue();
+		assertThat(handler.isInvalidPath("classpath:testsecret/secret.txt")).isTrue();
+		assertThat(handler.isInvalidPath("/classpath:testsecret/secret.txt")).isTrue();
+		assertThat(handler.isInvalidPath("url:testsecret/secret.txt")).isTrue();
+		assertThat(handler.isInvalidPath("/url:testsecret/secret.txt")).isTrue();
+		assertThat(handler.isInvalidPath("foo:bar.css")).isFalse();
+	}
+
 	private void testInvalidPath(String requestPath, ResourceHttpRequestHandler handler) throws Exception {
 		this.request.setAttribute(HandlerMapping.PATH_WITHIN_HANDLER_MAPPING_ATTRIBUTE, requestPath);
 		this.response = new MockHttpServletResponse();
